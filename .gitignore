@@ -3,3 +3,14 @@ data/
 .env
 .proxy-prefix
 .tunnel-url
+
+# contains the private path prefix
+scripts/cloudflare-worker.js
+
+# Cloudflare worker build output and local secrets
+cloudflare/node_modules/
+cloudflare/.dev.vars
+cloudflare/.state-key
+cloudflare/.demo-token
+cloudflare/local-schema.log
+cloudflare/.wrangler/

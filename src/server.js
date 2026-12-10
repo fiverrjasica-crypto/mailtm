@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { loadOrCreateSecret } from './crypto.js';
-import { JsonStore, loadEnvFile } from './store.js';
+import { JsonStore, RemoteJsonStore, loadEnvFile } from './store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -18,7 +18,18 @@ const secretKey = loadOrCreateSecret(
   path.join(DATA_DIR, 'secret.key'),
   process.env.APP_SECRET || ''
 );
-const store = new JsonStore(path.join(DATA_DIR, 'store.json'));
+const store = process.env.STATE_URL && process.env.STATE_KEY
+  ? await new RemoteJsonStore({
+      url: process.env.STATE_URL,
+      key: process.env.STATE_KEY
+    }).init()
+  : new JsonStore(path.join(DATA_DIR, 'store.json'));
+
+if (store instanceof RemoteJsonStore) {
+  console.log(`State: remote (${process.env.STATE_URL})`);
+} else {
+  console.log(`State: local (${path.join(DATA_DIR, 'store.json')})`);
+}
 
 const app = createApp({
   store,

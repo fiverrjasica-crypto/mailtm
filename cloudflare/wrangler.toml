@@ -1,0 +1,18 @@
+name = "nexvora-mail"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Secret, set with:  wrangler secret put PATH_PREFIX
+# Secret, set with:  wrangler secret put STATE_KEY   (used by the Render app)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexvora-mail"
+database_id = "71b9fcbb-3940-4165-8ddc-889de9bfb9a1"
+
+[vars]
+MAIL_DOMAIN = "nexvora.uk"
+FALLBACK_ADDRESS = "saracarrolli52@gmail.com"
+
+[observability]
+enabled = true

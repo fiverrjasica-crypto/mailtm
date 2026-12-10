@@ -8,6 +8,15 @@ const DEFAULT_STORE = {
   tokens: []
 };
 
+function normalizeStore(parsed) {
+  return {
+    adminUsername: parsed.adminUsername || null,
+    adminPasswordHash: parsed.adminPasswordHash || null,
+    accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+    tokens: Array.isArray(parsed.tokens) ? parsed.tokens : []
+  };
+}
+
 export class JsonStore {
   constructor(filePath) {
     this.filePath = filePath;
@@ -24,13 +33,7 @@ export class JsonStore {
     }
     try {
       const raw = fs.readFileSync(this.filePath, 'utf8');
-      const parsed = JSON.parse(raw);
-      this.data = {
-        adminUsername: parsed.adminUsername || null,
-        adminPasswordHash: parsed.adminPasswordHash || null,
-        accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
-        tokens: Array.isArray(parsed.tokens) ? parsed.tokens : []
-      };
+      this.data = normalizeStore(JSON.parse(raw));
     } catch (err) {
       throw new Error(`Failed to load store at ${this.filePath}: ${err.message}`);
     }
@@ -48,6 +51,90 @@ export class JsonStore {
     const run = this.writeQueue.then(() => {
       const result = fn(this.data);
       this._writeSync(this.data);
+      return result;
+    });
+    this.writeQueue = run.catch(() => {});
+    return run;
+  }
+
+  read() {
+    return this.data;
+  }
+}
+
+/**
+ * Store backed by the Cloudflare Worker (`/__state`). Render's free plan has
+ * no persistent disk, so this keeps linked mailboxes, share tokens and the
+ * admin password alive across restarts and redeploys.
+ */
+export class RemoteJsonStore {
+  constructor({ url, key, timeoutMs = 15000 }) {
+    if (!url || !key) {
+      throw new Error('RemoteJsonStore requires both url and key');
+    }
+    this.url = url;
+    this.key = key;
+    this.timeoutMs = timeoutMs;
+    this.data = structuredClone(DEFAULT_STORE);
+    this.writeQueue = Promise.resolve();
+  }
+
+  async init({ attempts = 4 } = {}) {
+    let lastError = null;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        await this._load();
+        return this;
+      } catch (err) {
+        lastError = err;
+        if (attempt < attempts) {
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        }
+      }
+    }
+    throw new Error(
+      `Failed to load remote state from ${this.url}: ${lastError?.message || 'unknown error'}`
+    );
+  }
+
+  async _load() {
+    const res = await fetch(this.url, {
+      headers: { 'x-state-key': this.key, accept: 'application/json' },
+      signal: AbortSignal.timeout(this.timeoutMs)
+    });
+    if (res.status === 404) {
+      this.data = structuredClone(DEFAULT_STORE);
+      await this._persist();
+      return;
+    }
+    if (!res.ok) {
+      throw new Error(`state fetch failed (HTTP ${res.status})`);
+    }
+    const parsed = await res.json();
+    this.data = normalizeStore(parsed || {});
+  }
+
+  async _persist() {
+    const res = await fetch(this.url, {
+      method: 'PUT',
+      headers: {
+        'x-state-key': this.key,
+        'content-type': 'application/json',
+        accept: 'application/json'
+      },
+      body: JSON.stringify(this.data),
+      signal: AbortSignal.timeout(this.timeoutMs)
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new Error(`state save failed (HTTP ${res.status})${text ? `: ${text.slice(0, 200)}` : ''}`);
+    }
+  }
+
+  async mutate(fn) {
+    const run = this.writeQueue.then(async () => {
+      const result = fn(this.data);
+      await this._persist();
       return result;
     });
     this.writeQueue = run.catch(() => {});
