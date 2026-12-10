@@ -150,6 +150,17 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
 }
 
+.input-row > input,
+.input-row > select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.input-row > .btn {
+  flex: 0 0 auto;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -384,6 +395,17 @@ input:focus, select:focus, textarea:focus {
   gap: 8px;
 }
 
+.msg-from > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msg-from > .muted {
+  flex: 0 0 auto;
+}
+
 .msg-subject {
   font-weight: 600;
   font-size: 0.95rem;
@@ -494,4 +516,174 @@ input:focus, select:focus, textarea:focus {
 
 .hidden {
   display: none !important;
+}
+
+/* ---------- Mobile tweaks ---------- */
+@media (max-width: 640px) {
+  .container {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .center-shell {
+    min-height: calc(100vh - 60px);
+    padding: 16px 14px;
+  }
+
+  /* One compact row where possible, wrapping instead of overflowing on the share page. */
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+    font-size: 0.92rem;
+  }
+
+  .brand > span:not(.brand-badge):not(.badge) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .topbar-actions {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .topbar-actions .btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  /* The share header has more controls: let it scroll away and keep one swipeable row. */
+  .share-page .topbar {
+    position: static;
+  }
+
+  .share-page .brand {
+    flex: 1 1 100%;
+  }
+
+  .share-page .topbar-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .share-page .topbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .share-page .topbar-actions > * {
+    flex: 0 0 auto;
+  }
+
+  .share-page .topbar-actions .btn {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+
+  /* 16px stops iOS Safari from zooming when a field gets focus. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 40px;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+  }
+
+  /* Two comfortable columns for the actions inside account/token cards. */
+  .list-item > .actions-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .list-item > .actions-row > * {
+    width: 100%;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .modal-card {
+    max-height: calc(100vh - 16px);
+    padding: 14px;
+  }
+
+  .inbox-layout {
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .msg-list {
+    max-height: 42vh;
+  }
+
+  .viewer-pane {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .email-frame {
+    min-height: 300px;
+  }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .container {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .topbar-actions .btn {
+    padding: 6px 8px;
+  }
+
+  /* Too narrow for the brand and both buttons on one line: give the brand its own row. */
+  .brand {
+    flex: 1 1 100%;
+  }
+
+  .topbar-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
 }

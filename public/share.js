@@ -69,15 +69,18 @@
     document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
   }
 
-  async function openMessage(msgId) {
+  async function openMessage(msgId, scrollToViewer = false) {
     selectedMsgId = msgId;
-    renderMessageList(msgListEl, currentMessages, selectedMsgId, openMessage);
+    renderMessageList(msgListEl, currentMessages, selectedMsgId, (id) => openMessage(id, true));
     viewerPane.innerHTML = '<p class="muted" style="margin:auto;">Loading email...</p>';
     try {
       const { message, otpCodes } = await shareApi(
         `/api/share/messages/${encodeURIComponent(msgId)}`
       );
       renderMessageViewer(viewerPane, message, otpCodes);
+      if (scrollToViewer && window.matchMedia('(max-width: 900px)').matches) {
+        viewerPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403 || err.status === 404) {
         showFatalError(err.message);
@@ -92,7 +95,7 @@
       const data = await shareApi('/api/share/messages');
       currentMessages = data.messages || [];
       updateMailboxHeader(data.mailbox, data.total ?? currentMessages.length);
-      renderMessageList(msgListEl, currentMessages, selectedMsgId, openMessage);
+      renderMessageList(msgListEl, currentMessages, selectedMsgId, (id) => openMessage(id, true));
     } catch (err) {
       if (err.status === 401 || err.status === 403 || err.status === 404) {
         showFatalError(err.message);
@@ -144,7 +147,7 @@
       autoRefreshBtn.classList.remove('hidden');
       refreshBtn.classList.remove('hidden');
 
-      renderMessageList(msgListEl, currentMessages, selectedMsgId, openMessage);
+      renderMessageList(msgListEl, currentMessages, selectedMsgId, (id) => openMessage(id, true));
       if (currentMessages.length > 0) {
         await openMessage(currentMessages[0].id);
       }

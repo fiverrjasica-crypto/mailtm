@@ -6,7 +6,7 @@
   <title>Shared Mailbox - Mail.tm Share</title>
   <link rel="stylesheet" href="/assets/styles.css" />
 </head>
-<body>
+<body class="share-page">
   <header class="topbar">
     <div class="brand">
       <span class="brand-badge">M</span>
@@ -14,7 +14,6 @@
       <span id="label-badge" class="badge hidden"></span>
     </div>
     <div class="topbar-actions">
-      <span id="mailbox-address" class="mono muted"></span>
       <button id="copy-email-btn" class="btn btn-sm hidden" type="button">Copy Email</button>
       <button id="auto-refresh-btn" class="btn btn-sm btn-success hidden" type="button">Auto: ON (10s)</button>
       <button id="refresh-btn" class="btn btn-sm hidden" type="button">Refresh</button>
@@ -32,6 +31,7 @@
     <div id="inbox-shell" class="hidden">
       <div class="item-header" style="margin-bottom: 14px;">
         <div class="actions-row">
+          <span id="mailbox-address" class="mono muted"></span>
           <span class="badge" id="msg-count-badge">0 messages</span>
           <span class="badge" id="expiry-badge"></span>
           <span class="badge" id="views-badge"></span>
@@ -42,7 +42,7 @@
       <div class="inbox-layout">
         <div id="msg-list" class="msg-list"></div>
         <div id="viewer-pane" class="viewer-pane">
-          <p class="muted" style="margin: auto;">Select a message from the left to view it.</p>
+          <p class="muted" style="margin: auto;">Select a message to read.</p>
         </div>
       </div>
     </div>
