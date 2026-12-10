@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shared Mailbox - Mail.tm Share</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">M</span>
+      <span>Shared Mailbox</span>
+      <span id="label-badge" class="badge hidden"></span>
+    </div>
+    <div class="topbar-actions">
+      <span id="mailbox-address" class="mono muted"></span>
+      <button id="copy-email-btn" class="btn btn-sm hidden" type="button">Copy Email</button>
+      <button id="auto-refresh-btn" class="btn btn-sm btn-success hidden" type="button">Auto: ON (10s)</button>
+      <button id="refresh-btn" class="btn btn-sm hidden" type="button">Refresh</button>
+      <a class="btn btn-sm" href="/">Switch Token</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="error-state" class="card auth-card hidden" style="margin: 48px auto;">
+      <h2>Access Denied</h2>
+      <p id="error-message" class="alert alert-error"></p>
+      <a class="btn btn-primary" href="/" style="width: 100%;">Try Another Token</a>
+    </div>
+
+    <div id="inbox-shell" class="hidden">
+      <div class="item-header" style="margin-bottom: 14px;">
+        <div class="actions-row">
+          <span class="badge" id="msg-count-badge">0 messages</span>
+          <span class="badge" id="expiry-badge"></span>
+          <span class="badge" id="views-badge"></span>
+        </div>
+        <span class="muted" id="last-updated"></span>
+      </div>
+
+      <div class="inbox-layout">
+        <div id="msg-list" class="msg-list"></div>
+        <div id="viewer-pane" class="viewer-pane">
+          <p class="muted" style="margin: auto;">Select a message from the left to view it.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/assets/ui-common.js"></script>
+  <script src="/assets/share.js"></script>
+</body>
+</html>

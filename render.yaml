@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: mailtm-share
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    disk:
+      name: mailtm-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: APP_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: billal678
+      - key: ADMIN_PASSWORD
+        value: billal678

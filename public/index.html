@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mail.tm Mailbox Share</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">M</span>
+      <span>Mail.tm Share</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="/admin">Admin Panel</a>
+    </div>
+  </header>
+
+  <main class="center-shell">
+    <section class="card auth-card">
+      <h2>Open Shared Mailbox</h2>
+      <p class="muted">
+        Paste your mailbox share access token (or open a share link directly) to view incoming emails in read-only mode.
+      </p>
+      <form id="token-form">
+        <div class="field">
+          <label for="token-input">Access Token</label>
+          <input
+            id="token-input"
+            type="text"
+            placeholder="mtm_..."
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width: 100%;">
+          Open Mailbox
+        </button>
+      </form>
+      <p class="muted" style="margin-top: 16px; margin-bottom: 0; text-align: center;">
+        Are you the mailbox owner? <a href="/admin">Sign in to Admin Panel</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      window.location.replace('/s/' + encodeURIComponent(urlToken.trim()));
+    }
+
+    document.getElementById('token-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let val = document.getElementById('token-input').value.trim();
+      if (!val) return;
+      if (val.includes('/s/')) {
+        val = val.split('/s/').pop().split(/[?#]/)[0];
+      }
+      window.location.href = '/s/' + encodeURIComponent(val);
+    });
+  </script>
+</body>
+</html>

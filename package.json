@@ -1,0 +1,17 @@
+{
+  "name": "mailtm-share",
+  "version": "1.0.0",
+  "description": "Share mail.tm mailboxes securely via revocable access tokens",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "keywords": ["mail.tm", "email", "share", "token"],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.0.0"
+  }
+}
