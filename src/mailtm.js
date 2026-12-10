@@ -1,4 +1,4 @@
-const BASE_URL = 'https://api.mail.tm';
+const BASE_URL = (process.env.MAILTM_API_URL || 'https://api.mail.tm').replace(/\/+$/, '');
 
 export class MailTmError extends Error {
   constructor(status, message, details = null) {
@@ -11,7 +11,8 @@ export class MailTmError extends Error {
 
 async function request(path, { method = 'GET', token = null, body = null } = {}) {
   const headers = {
-    Accept: 'application/ld+json, application/json'
+    Accept: 'application/ld+json, application/json',
+    'User-Agent': 'mailtm-share/1.0'
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -46,11 +47,18 @@ async function request(path, { method = 'GET', token = null, body = null } = {})
   }
 
   if (!res.ok) {
-    const msg =
+    const rawMsg =
       data?.['hydra:description'] ||
       data?.detail ||
       data?.message ||
-      `mail.tm API error (${res.status})`;
+      '';
+    const isHtmlBlock = typeof rawMsg === 'string' && /<html|<!doctype/i.test(rawMsg);
+    const msg =
+      res.status === 403 && (isHtmlBlock || !rawMsg)
+        ? 'mail.tm blocked the request from this server IP (HTTP 403). Try running locally with Cloudflare Tunnel or on a VPS.'
+        : isHtmlBlock || !rawMsg
+          ? `mail.tm API error (${res.status})`
+          : rawMsg;
     throw new MailTmError(res.status, msg, data);
   }
 

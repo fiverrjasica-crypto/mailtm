@@ -107,12 +107,15 @@
     jwt: document.getElementById('form-jwt-account')
   };
 
+  let activeAccountTab = 'login';
+
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       clearAccountAlert();
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       const target = btn.dataset.tab;
+      activeAccountTab = target;
       for (const [k, form] of Object.entries(tabForms)) {
         form.classList.toggle('hidden', k !== target);
       }
@@ -135,7 +138,9 @@
         select.appendChild(opt);
       }
     } catch (err) {
-      showAccountAlert('Could not load mail.tm domains: ' + err.message);
+      if (activeAccountTab === 'create') {
+        showAccountAlert('Could not load mail.tm domains: ' + err.message);
+      }
     }
   }
 
